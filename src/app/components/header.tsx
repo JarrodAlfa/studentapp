@@ -9,8 +9,8 @@ export default function Header({Greeting, FormattedDate}: headerProps) {
   return (
     <View style={styles.container}>
       <View>            
-        <Text>{Greeting}</Text>
-        <Text>
+        <Text style={styles.greeting}>{Greeting}</Text>
+        <Text style={styles.date}>
             {FormattedDate.charAt(0).toUpperCase() + 
             FormattedDate.slice(1)}
         </Text>
@@ -21,8 +21,19 @@ export default function Header({Greeting, FormattedDate}: headerProps) {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    marginBottom: 26,
   },
+
+  greeting: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#202B3C',
+    letterSpacing: -0.5,
+  },
+
+  date: {
+    fontSize: 14,
+    color: '#8993A4',
+    marginTop: 5,
+  }
 });
