@@ -1,5 +1,5 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from "react-native";
 
 type footerProps = {
@@ -7,39 +7,38 @@ type footerProps = {
 
 export default function Footer({ }: footerProps) {
     const router = useRouter();
+    const pathname = usePathname();
+
+    const tabs = [
+        { name: 'task', route: '/task_index', icon: 'add-circle' },
+        { name: 'schedule', route: '/', icon: 'calendar' },
+        { name: 'notes', route: '/notes_index', icon: 'document' },
+        { name: 'settings', route: '/settings_index', icon: 'cog' },
+    ] as const;
   return (
     <View style={styles.container}>
-        <View style={styles.buttonContainer}>
-            <Pressable
-                onPress={() => router.navigate('/task_index')}
-            >
-                <Ionicons name="add-circle" size={32} color="#8993A4" />
-            </Pressable>
-        </View>
+        {tabs.map((tab) => {
+            const isActive = pathname === tab.route;
 
-        <View style={styles.buttonContainer}>
-            <Pressable
-                onPress={() => router.navigate('/')}
-            >
-                <Ionicons name="calendar" size={32} color="#8993A4" />
-            </Pressable>
-        </View>
+            return (
+                <Pressable
+                    key={tab.name}
+                    onPress={() => router.navigate(tab.route)}
+                    style={({ pressed }) => [
+                        styles.buttonContainer,
+                        isActive && styles.activeButtonContainer,
+                        pressed && { opacity: 0.7 },
+                    ]}
+                >
+                    <Ionicons
+                        name={tab.icon}
+                        size={32}
+                        color={isActive ? "#FFFFFF" : "#8993A4"}
+                    />
 
-        <View style={styles.buttonContainer}>
-            <Pressable
-                onPress={() => router.navigate('/notes_index')}
-            >
-                <Ionicons name="document" size={32} color="#8993A4" />
-            </Pressable>
-        </View>
-
-        <View style={styles.buttonContainer}>
-            <Pressable
-                onPress={() => router.navigate('/settings_index')}
-            >
-                <Ionicons name="cog" size={32} color="#8993A4" />
-            </Pressable>
-        </View>
+                </Pressable>
+            );
+        })}
     </View>
   );
 }
@@ -59,4 +58,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  activeButtonContainer: {
+    backgroundColor: "#2563EB",
+  }
 });

@@ -10,11 +10,20 @@ import WeekDays from "./components/weekdays";
 
 export type Task = {
   id: string;
-  weekday: number;
+  date: string
   title: string;
   deadline: string;
   priority: 'high' | 'low';
   completed: boolean;
+};
+
+export type Lesson = {
+  id: string;
+  date: string;
+  subject: string;
+  startTime: string;
+  endTime: string;
+  room: string;
 };
 
 const dayNames = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
@@ -49,11 +58,19 @@ export default function Index() {
     return date;
   })
 
+  const formatDate = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0')
+
+    return `${year}-${month}-${day}`;
+  }
+
   // Schedule
   const lessons = [
     {
       id: '1',
-      weekday: 1,
+      date: '2026-12-07',
       subject: 'Frontend Development',
       startTime: '09:00',
       endTime: '10:30',
@@ -61,7 +78,7 @@ export default function Index() {
     },
     {
       id: '2',
-      weekday: 1,
+      date: '2026-12-07',
       subject: 'Projectbegeleiding',
       startTime: '11:00',
       endTime: '12:30',
@@ -69,7 +86,7 @@ export default function Index() {
     },
     {
       id: '3',
-      weekday: 2,
+      date: '2026-12-08',
       subject: 'Database Development',
       startTime: '09:00',
       endTime: '10:30',
@@ -77,7 +94,7 @@ export default function Index() {
     },
     {
       id: '4',
-      weekday: 2,
+      date: '2026-12-09',
       subject: 'Web Development',
       startTime: '13:00',
       endTime: '14:30',
@@ -85,7 +102,7 @@ export default function Index() {
     },
     {
       id: '5',
-      weekday: 3,
+      date: '2026-12-10',
       subject: 'UX Design',
       startTime: '10:00',
       endTime: '11:30',
@@ -93,7 +110,7 @@ export default function Index() {
     },
     {
       id: '6',
-      weekday: 4,
+      date: '2026-12-10',
       subject: 'Mobile Development',
       startTime: '09:00',
       endTime: '10:30',
@@ -101,73 +118,32 @@ export default function Index() {
     },
     {
       id: '7',
-      weekday: 5,
+      date: '2026-12-11',
       subject: 'Project Development',
       startTime: '11:00',
       endTime: '12:30',
       room: 'C2.01',
     },
   ];
-  const selectedWeekday =
-    selectedDate.getDay() === 0 ? 7 : selectedDate.getDay();
+
   const filteredLessons = lessons.filter(
-    (lesson) => lesson.weekday === selectedWeekday
+    (lesson) => lesson.date === formatDate(selectedDate)
   );
 
   // Tasks
   const [tasks, setTasks] = useState<Task[]>([
     {
       id: '1',
-      weekday: 1,
+      date: '2026-12-08',
       title: 'Projectdocument afronden',
-      deadline: '9 november',
+      deadline: '2026-12-09',
       priority: 'high',
-      completed: false,
-    },
-    {
-      id: '2',
-      weekday: 1,
-      title: 'API-opdracht maken',
-      deadline: '10 november',
-      priority: 'high',
-      completed: false,
-    },
-    {
-      id: '3',
-      weekday: 1,
-      title: 'Notities doornemen',
-      deadline: '12 november',
-      priority: 'high',
-      completed: false,
-    },
-    {
-      id: '4',
-      weekday: 1,
-      title: 'Planning bijwerken',
-      deadline: '13 november',
-      priority: 'low',
-      completed: false,
-    },
-    {
-      id: '5',
-      weekday: 2,
-      title: 'Database opdracht afronden',
-      deadline: '11 november',
-      priority: 'high',
-      completed: false,
-    },
-    {
-      id: '6',
-      weekday: 3,
-      title: 'Design voorbereiden',
-      deadline: '13 november',
-      priority: 'low',
       completed: false,
     },
   ]);
 
   const filteredTasks = tasks
-    .filter((task) => task.weekday === selectedWeekday)
+    .filter((task) => task.date === formatDate(selectedDate))
     .sort(
       (a, b) => Number(a.completed) - Number(b.completed)
     );
