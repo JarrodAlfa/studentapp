@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import Footer from "./components/footer";
 import Header from "./components/header";
 import Schedule from "./components/schedule";
 import Tasks from "./components/tasks";
@@ -19,15 +20,17 @@ export type Task = {
 const dayNames = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
 
 export default function Index() {
+  // User
+  const [user, setUser] = useState('Jarrod');
 
   // Header
   const today = new Date();
   const greeting =
     today.getHours() < 12
-      ? 'Goedemorgen!'
+      ? `Goedemorgen, ${user}!`
       : today.getHours() < 18
-        ? 'Goedemiddag!'
-        : 'Geodenavond!'
+        ? `Goedemiddag, ${user}!`
+        : `Geodenavond, ${user}!`
   const formattedDate = today.toLocaleDateString('nl-NL', {
     weekday: 'long',
     day: 'numeric',
@@ -206,6 +209,8 @@ export default function Index() {
           toggleTask={toggleTask}
         />
       </ScrollView>
+
+      <Footer />
     </SafeAreaView>
   );
 }
@@ -213,6 +218,7 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#eff2f5',
   },
 
   scrollContent: {
