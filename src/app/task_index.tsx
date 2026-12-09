@@ -1,8 +1,9 @@
-import { useContext } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
+import { useContext, useState } from "react";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Footer from "./components/footer";
-import { TaskContext } from "./context/task_context";
+import { TaskContext, type Task } from "./context/task_context";
 
 export default function TaskIndex() {
     const taskContext = useContext(TaskContext);
@@ -11,10 +12,99 @@ export default function TaskIndex() {
         throw new Error('TaskIndex must be used within TaskProvider')
     }
 
-    const { tasks, setTasks, toggleTask } = taskContext;
+    const { tasks, toggleTask, addTask, deleteTask } = taskContext;
+
+    const [title, setTitle] = useState('');
+    const [deadline, setDeadline] = useState('');
+    const [priority, setPriority] = useState<'high' | 'low'>('high');
+
+    const handleAddTask = () => {
+        if (!title.trim()) {
+            Alert.alert('Missing title', 'Please enter a task title.');
+            return
+        }
+
+        const newTask: Task = {
+            id: Date.now().toString(),
+            date: '2026-12-09',
+            title: title,
+            deadline: deadline,
+            priority: priority,
+            completed: false,
+        };
+
+        addTask(newTask);
+
+        setTitle('');
+        setDeadline('')
+    }
 
     return (
         <SafeAreaView style={styles.container}>
+            <View style={styles.formContainer}>
+                <TextInput
+                    placeholder="Task title"
+                    value={title}
+                    onChangeText={setTitle}
+                    style={styles.formInput}
+                    placeholderTextColor="#8993A4"
+                />
+
+                <TextInput
+                    placeholder="Deadline (YYYY-MM-DD)"
+                    value={deadline}
+                    onChangeText={setDeadline}
+                    style={styles.formInput}
+                    placeholderTextColor="#8993A4"
+                    keyboardType="numbers-and-punctuation"
+                />
+
+                <View style={styles.priorityRow}>
+                    <Pressable
+                        onPress={() => setPriority('high')}
+                        style={({ pressed }) => [
+                            styles.priorityButton,
+                            priority === 'high' && styles.selectedHighPriority,
+                            pressed && styles.pressedButton,
+                        ]}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: priority === 'high' }}
+                    >
+                        <Text style={[
+                            styles.priorityButtonText,
+                            priority === 'high' && styles.selectedHighText,
+                        ]}>High Priority</Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setPriority('low')}
+                        style={({ pressed }) => [
+                            styles.priorityButton,
+                            priority === 'low' && styles.selectedLowPriority,
+                            pressed && styles.pressedButton,
+                        ]}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: priority === 'low' }}
+                    >
+                        <Text style={[
+                            styles.priorityButtonText,
+                            priority === 'low' && styles.selectedLowText,
+                        ]}>Low Priority</Text>
+                    </Pressable>
+                </View>
+
+                <Pressable
+                    onPress={handleAddTask}
+                    style={({ pressed }) => [
+                        styles.formButton,
+                        pressed && styles.pressedButton,
+                    ]}
+                    accessibilityRole="button"
+                >
+                    <Ionicons name="add" size={20} color="#FFFFFF" />
+                    <Text style={styles.formButtonText}>Add task</Text>
+                </Pressable>
+            </View>
             <ScrollView style={styles.scrollContent}>
                 {tasks.map((task) => (
                     <View key={task.id} style={styles.taskCard}>
@@ -65,6 +155,30 @@ export default function TaskIndex() {
                                 {task.priority === 'high' ? 'Hoog' : 'Laag'}
                             </Text>
                         </View>
+
+                        <Pressable onPress={() => Alert.alert(
+                            'Delete this task',
+                            'Are you sure you want to delete this task?',
+                            [
+                                {
+                                    text: 'Cancel',
+                                    style: 'cancel',
+                                },
+                                {
+                                    text: 'Delete',
+                                    style: 'destructive',
+                                    onPress: () => deleteTask(task.id)
+
+                                }
+                            ],
+                            { cancelable: true }
+                        )}>
+                            <Ionicons
+                                name='trash'
+                                size={24}
+                                color='#4C7CF3'
+                            />
+                        </Pressable>
                     </View>
                 ))}
             </ScrollView>
@@ -78,6 +192,76 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#eff2f5',
+    },
+
+    formContainer: {
+        paddingHorizontal: 20,
+        paddingTop: 16,
+        gap: 10,
+    },
+
+    formInput: {
+        height: 44,
+        paddingHorizontal: 12,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: '#C8CFD9',
+        color: '#202B3C',
+    },
+
+    priorityRow: {
+        flexDirection: 'row',
+        gap: 10,
+    },
+    priorityButton: {
+        flex: 1,
+        minHeight: 44,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#C8CFD9',
+    },
+    selectedHighPriority: {
+        backgroundColor: '#FDECEC',
+        borderColor: '#C94444',
+        borderWidth: 1.5,
+    },
+    selectedLowPriority: {
+        backgroundColor: '#EAF5EE',
+        borderColor: '#398451',
+        borderWidth: 1.5,
+    },
+    pressedButton: {
+        opacity: 0.7,
+    },
+    priorityButtonText: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: '#202B3C',
+    },
+    selectedHighText: {
+        color: '#C94444',
+    },
+    selectedLowText: {
+        color: '#398451',
+    },
+
+    formButton: {
+        flexDirection: 'row',
+        gap: 6,
+        minHeight: 48,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#4C7CF3',
+        borderRadius: 12,
+    },
+    formButtonText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#FFFFFF',
     },
 
     scrollContent: {
@@ -117,6 +301,7 @@ const styles = StyleSheet.create({
         padding: 14,
         backgroundColor: '#FFFFFF',
         borderRadius: 12,
+        marginBottom: 15,
     },
     checkbox: {
         width: 22,

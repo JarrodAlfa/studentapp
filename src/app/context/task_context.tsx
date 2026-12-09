@@ -13,6 +13,8 @@ type TaskContextType = {
     tasks: Task[];
     setTasks: React.Dispatch<React.SetStateAction<Task[]>>;
     toggleTask: (id: string) => void;
+    addTask: (task: Task) => void;
+    deleteTask: (id: string) => void;
 };
 
 export const TaskContext = createContext<TaskContextType | null>(null);
@@ -39,8 +41,28 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
         );
     };
 
+    const addTask = (task: Task) => {
+        setTasks((previousTasks) => [
+            ...previousTasks,
+            task
+        ])
+    }
+
+    const deleteTask = (id: string) => {
+        setTasks((previousTasks) => 
+            previousTasks.filter((task) => task.id !== id)
+        )
+    }
+
     return (
-        <TaskContext.Provider value={{ tasks, setTasks, toggleTask }}>
+        <TaskContext.Provider 
+            value={{ 
+                tasks, 
+                setTasks, 
+                toggleTask, 
+                addTask,
+                deleteTask,
+            }}>
             {children}
         </TaskContext.Provider>
     )
