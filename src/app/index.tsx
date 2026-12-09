@@ -1,21 +1,14 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { TaskContext } from "./context/task_context";
+
 
 import Footer from "./components/footer";
 import Header from "./components/header";
 import Schedule from "./components/schedule";
 import Tasks from "./components/tasks";
 import WeekDays from "./components/weekdays";
-
-export type Task = {
-  id: string;
-  date: string
-  title: string;
-  deadline: string;
-  priority: 'high' | 'low';
-  completed: boolean;
-};
 
 export type Lesson = {
   id: string;
@@ -131,32 +124,17 @@ export default function Index() {
   );
 
   // Tasks
-  const [tasks, setTasks] = useState<Task[]>([
-    {
-      id: '1',
-      date: '2026-12-08',
-      title: 'Projectdocument afronden',
-      deadline: '2026-12-09',
-      priority: 'high',
-      completed: false,
-    },
-  ]);
+  const taskContext = useContext(TaskContext);
 
-  const filteredTasks = tasks
-    .filter((task) => task.date === formatDate(selectedDate))
-    .sort(
-      (a, b) => Number(a.completed) - Number(b.completed)
-    );
+  if (!taskContext) {
+    throw new Error('Index must be used within TaskProvider');
+  }
 
-  const toggleTask = (id: string) => {
-    setTasks((previousTasks) =>
-      previousTasks.map((task) =>
-        task.id === id
-          ? { ...task, completed: !task.completed }
-          : task
-      )
-    );
-  };
+  const { tasks, toggleTask } = taskContext;
+
+  const filteredTasks = tasks.filter(
+    (task) => task.date === formatDate(selectedDate)
+  );
 
   return (
     <SafeAreaView style={styles.container}>

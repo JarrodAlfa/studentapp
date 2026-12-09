@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Task } from "../index";
+import { type Task } from "../context/task_context";
 
 type TasksProps = {
     filteredTasks: Task[];
