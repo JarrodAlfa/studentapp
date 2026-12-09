@@ -16,9 +16,49 @@ export default function TaskIndex() {
 
     const [title, setTitle] = useState('');
     const [deadline, setDeadline] = useState('');
+    const [date, setDate] = useState('');
     const [priority, setPriority] = useState<'high' | 'low'>('high');
 
+    function isValidDate(value: string) {
+    const date = new Date(`${value}T00:00:00`);
+
+    return (
+        /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+        !isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value
+    );
+}
+
     const handleAddTask = () => {
+        if (!date.trim()) {
+            Alert.alert('Missing date', 'Please enter a task date.')
+            return;
+        }
+
+        if (!isValidDate(date)) {
+            Alert.alert(
+                'Invalid date',
+                'Please enter a valid date in YYYY-MM-DD format.'
+            );
+            return;
+        }
+
+        if (!isValidDate(deadline)) {
+            Alert.alert(
+                'Invalid deadline date',
+                'Please enter a valid date in YYYY-MM-DD format.'
+            );
+            return;
+        }
+
+        if (deadline < date) {
+            Alert.alert(
+                'Invalid deadline',
+                'The deadline cannot be before the task date.'
+            );
+            return;
+        }
+
         if (!title.trim()) {
             Alert.alert('Missing title', 'Please enter a task title.');
             return
@@ -26,7 +66,7 @@ export default function TaskIndex() {
 
         const newTask: Task = {
             id: Date.now().toString(),
-            date: '2026-12-09',
+            date: date,
             title: title,
             deadline: deadline,
             priority: priority,
@@ -37,6 +77,8 @@ export default function TaskIndex() {
 
         setTitle('');
         setDeadline('')
+        setDate('');
+        setPriority('high')
     }
 
     return (
@@ -48,6 +90,15 @@ export default function TaskIndex() {
                     onChangeText={setTitle}
                     style={styles.formInput}
                     placeholderTextColor="#8993A4"
+                />
+
+                <TextInput
+                    placeholder="Task date (YYYY-MM-DD)"
+                    value={date}
+                    onChangeText={setDate}
+                    style={styles.formInput}
+                    placeholderTextColor="#8993A4"
+                    keyboardType="numbers-and-punctuation"
                 />
 
                 <TextInput

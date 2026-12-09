@@ -32,7 +32,7 @@ export default function Index() {
       ? `Goedemorgen, ${user}!`
       : today.getHours() < 18
         ? `Goedemiddag, ${user}!`
-        : `Geodenavond, ${user}!`
+        : `Goedenavond, ${user}!`
   const formattedDate = today.toLocaleDateString('nl-NL', {
     weekday: 'long',
     day: 'numeric',
