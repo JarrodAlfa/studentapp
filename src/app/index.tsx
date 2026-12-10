@@ -8,6 +8,7 @@ import Footer from "./components/footer";
 import Header from "./components/header";
 import Schedule from "./components/schedule";
 import Tasks from "./components/tasks";
+import WeekSelector from "./components/week_selector";
 import WeekDays from "./components/weekdays";
 
 export type Lesson = {
@@ -20,6 +21,45 @@ export type Lesson = {
 };
 
 const dayNames = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
+
+function getISOYear(date: Date): number {
+  const thursday = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    12
+  );
+
+  const day = thursday.getDay() || 7;
+  thursday.setDate(thursday.getDate() + 4 - day);
+
+  return thursday.getFullYear();
+}
+
+function getWeekNumber(date: Date): number {
+  const utcDate = new Date(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+  );
+
+  const day = utcDate.getUTCDay() || 7;
+  utcDate.setUTCDate(utcDate.getUTCDate() + 4 - day);
+
+  const yearStart = new Date(Date.UTC(utcDate.getUTCFullYear(), 0, 1));
+
+  return Math.ceil(
+    ((utcDate.getTime() - yearStart.getTime()) / 86400000 + 1) / 7
+  )
+}
+
+function getWeekStart(year: number, week: number): Date {
+  const date = new Date(year, 0, 4, 12);
+  const day = date.getDay() || 7;
+
+  date.setDate(date.getDate() - day + 1 + (week - 1) * 7);
+  return date;
+}
+
+
 
 export default function Index() {
   // User
@@ -39,17 +79,21 @@ export default function Index() {
     month: 'long',
     year: 'numeric',
   })
-
-  // Weekdays
+  // Week selection
+  const isoYear = getISOYear(today);
   const [selectedDate, setSelectedDate] = useState(today);
-  const startOfWeek = new Date(today);
-  const dayOfWeek = (today.getDay() + 6) % 7;
-  startOfWeek.setDate(today.getDate() - dayOfWeek);
+  const selectedWeek = getWeekNumber(selectedDate);
+  const startOfWeek = getWeekStart(isoYear, selectedWeek);
   const weekDays = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(startOfWeek);
     date.setDate(startOfWeek.getDate() + index);
     return date;
   })
+
+  const handleSelectWeek = (week: number) => {
+    setSelectedDate(getWeekStart(isoYear, week));
+  };
+
 
   const formatDate = (date: Date) => {
     const year = date.getFullYear();
@@ -145,6 +189,11 @@ export default function Index() {
         <Header
           Greeting={greeting}
           FormattedDate={formattedDate}
+        />
+
+        <WeekSelector
+          SelectedWeek={selectedWeek}
+          SetSelectedWeek={handleSelectWeek}
         />
 
         <WeekDays

@@ -12,24 +12,39 @@ export default function TaskIndex() {
         throw new Error('TaskIndex must be used within TaskProvider')
     }
 
-    const { tasks, toggleTask, addTask, deleteTask } = taskContext;
+    const { tasks, toggleTask, addTask, deleteTask, updateTask } = taskContext;
 
     const [title, setTitle] = useState('');
     const [deadline, setDeadline] = useState('');
     const [date, setDate] = useState('');
     const [priority, setPriority] = useState<'high' | 'low'>('high');
+    const [editingId, setEditingId] = useState<string | null>(null);
 
     function isValidDate(value: string) {
-    const date = new Date(`${value}T00:00:00`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
 
-    return (
-        /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-        !isNaN(date.getTime()) &&
-        date.toISOString().slice(0, 10) === value
-    );
-}
+        const parsed = new Date(`${value}T00:00:00Z`);
 
-    const handleAddTask = () => {
+        return !isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    }
+
+    const resetForm = () => {
+        setEditingId(null);
+        setTitle('');
+        setDate('');
+        setDeadline('');
+        setPriority('high');
+    };
+
+    const startEditing = (task: Task) => {
+        setEditingId(task.id);
+        setTitle(task.title);
+        setDate(task.date);
+        setDeadline(task.deadline);
+        setPriority(task.priority);
+    };
+
+    const handleSubmit = () => {
         if (!date.trim()) {
             Alert.alert('Missing date', 'Please enter a task date.')
             return;
@@ -64,28 +79,36 @@ export default function TaskIndex() {
             return
         }
 
-        const newTask: Task = {
-            id: Date.now().toString(),
-            date: date,
-            title: title,
-            deadline: deadline,
-            priority: priority,
-            completed: false,
-        };
+        if (editingId) {
+            const existing = tasks.find((t) => t.id === editingId);
+            if (existing) {
+                updateTask({
+                    ...existing,
+                    title: title.trim(),
+                    date,
+                    deadline,
+                    priority,
+                });
+            }
+        } else {
+            addTask({
+                id: Date.now().toString(),
+                date,
+                title: title.trim(),
+                deadline,
+                priority,
+                completed: false,
+            });
+        }
 
-        addTask(newTask);
-
-        setTitle('');
-        setDeadline('')
-        setDate('');
-        setPriority('high')
+        resetForm();
     }
 
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.formContainer}>
                 <TextInput
-                    placeholder="Task title"
+                    placeholder="Taak beschrijving"
                     value={title}
                     onChangeText={setTitle}
                     style={styles.formInput}
@@ -93,7 +116,7 @@ export default function TaskIndex() {
                 />
 
                 <TextInput
-                    placeholder="Task date (YYYY-MM-DD)"
+                    placeholder="Start datum (YYYY-MM-DD)"
                     value={date}
                     onChangeText={setDate}
                     style={styles.formInput}
@@ -102,7 +125,7 @@ export default function TaskIndex() {
                 />
 
                 <TextInput
-                    placeholder="Deadline (YYYY-MM-DD)"
+                    placeholder="Inlever datum (YYYY-MM-DD)"
                     value={deadline}
                     onChangeText={setDeadline}
                     style={styles.formInput}
@@ -124,7 +147,7 @@ export default function TaskIndex() {
                         <Text style={[
                             styles.priorityButtonText,
                             priority === 'high' && styles.selectedHighText,
-                        ]}>High Priority</Text>
+                        ]}>Hoog prioriteit</Text>
                     </Pressable>
 
                     <Pressable
@@ -140,21 +163,40 @@ export default function TaskIndex() {
                         <Text style={[
                             styles.priorityButtonText,
                             priority === 'low' && styles.selectedLowText,
-                        ]}>Low Priority</Text>
+                        ]}>Laag prioriteit</Text>
                     </Pressable>
                 </View>
 
                 <Pressable
-                    onPress={handleAddTask}
+                    onPress={handleSubmit}
                     style={({ pressed }) => [
                         styles.formButton,
                         pressed && styles.pressedButton,
                     ]}
                     accessibilityRole="button"
                 >
-                    <Ionicons name="add" size={20} color="#FFFFFF" />
-                    <Text style={styles.formButtonText}>Add task</Text>
+                    <Ionicons
+                        name={editingId ? 'checkmark' : 'add'}
+                        size={20}
+                        color="#FFFFFF"
+                    />
+                    <Text style={styles.formButtonText}>
+                        {editingId ? 'Opslaan' : 'Voeg taak toe'}
+                    </Text>
                 </Pressable>
+
+                {editingId && (
+                    <Pressable
+                        onPress={resetForm}
+                        style={({ pressed }) => [
+                            styles.cancelButton,
+                            pressed && styles.pressedButton,
+                        ]}
+                        accessibilityRole="button"
+                    >
+                        <Text style={styles.cancelButtonText}>Annuleren</Text>
+                    </Pressable>
+                )}
             </View>
             <ScrollView style={styles.scrollContent}>
                 {tasks.map((task) => (
@@ -207,19 +249,29 @@ export default function TaskIndex() {
                             </Text>
                         </View>
 
+                        <Pressable
+                            onPress={() => startEditing(task)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Edit ${task.title}`}
+                        >
+                            <Ionicons name="pencil" size={22} color="#4C7CF3" />
+                        </Pressable>
+
                         <Pressable onPress={() => Alert.alert(
-                            'Delete this task',
-                            'Are you sure you want to delete this task?',
+                            'Deze taak verwijderen?',
+                            'Weet je zeker dat je deze taak wil verwijderen?',
                             [
                                 {
-                                    text: 'Cancel',
+                                    text: 'Annuleren',
                                     style: 'cancel',
                                 },
                                 {
-                                    text: 'Delete',
+                                    text: 'Verwijder',
                                     style: 'destructive',
-                                    onPress: () => deleteTask(task.id)
-
+                                    onPress: () => {
+                                        deleteTask(task.id);
+                                        if (editingId === task.id) resetForm();
+                                    }
                                 }
                             ],
                             { cancelable: true }
@@ -426,4 +478,19 @@ const styles = StyleSheet.create({
         color: '#8993A4',
         marginTop: 5,
     },
+    cancelButton: {
+        minHeight: 44,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#C8CFD9',
+    },
+    cancelButtonText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#202B3C',
+    },
+
 });
